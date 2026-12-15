@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#16bde1" />
+    <meta
+      name="description"
+      content="和好友一起登上海岛，掷骰子、购置地产，赢得海岛大亨！支持 2 至 4 人实时联机。"
+    />
+    <title>海岛大亨 · 3D 多人棋盘游戏</title>
+  </head>
+  <body>
+    <main id="game" aria-label="海岛大亨">
+      <canvas id="scene" aria-label="海岛棋盘，拖动旋转，滚轮或双指缩放，点选棋格查看详情"></canvas>
+      <div id="pointer" hidden></div>
+      <header>
+        <h1><img id="mark" alt="" /><span>海岛</span><b>大亨</b></h1>
+        <div id="round"></div>
+        <nav>
+          <button id="play" class="paper"></button>
+          <button id="sound" class="circle paper" aria-label="音效"></button>
+          <button id="settings" class="circle paper" aria-label="游戏设置" title="游戏设置"></button>
+        </nav>
+      </header>
+      <div id="roster" aria-label="玩家列表"></div>
+      <div id="controls" aria-live="polite"></div>
+      <div id="left-tools" class="tools">
+        <button class="glass" id="history" aria-label="对局记录"></button>
+        <button class="glass" id="help" aria-label="游戏规则"></button>
+      </div>
+      <div id="camera" class="tools">
+        <button class="circle paper" id="angle" aria-label="切换视角" title="切换俯视和立体视角"></button>
+        <button class="circle paper" id="restore" aria-label="还原视角" title="还原视角"></button>
+      </div>
+      <div id="connection" hidden>正在重连…</div>
+      <dialog id="dialog"></dialog>
+      <div id="toast" role="status" hidden></div>
+    </main>
+    <div id="splash">
+      <strong>海岛大亨</strong>
+      <div class="loading"></div>
+      正在登岛…
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
