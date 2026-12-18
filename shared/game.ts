@@ -1,3 +1,6 @@
+import { CORAL_TILES, mortgage, type Card } from './coral'
+export * from './coral'
+
 // Shared between the authoritative game server and the 3D client.
 export const COLORS = ['#ff6055', '#4096ff', '#ffba29', '#25c592']
 export const DISTRICTS = ['#ff7364', '#ffab46', '#ffda54', '#40cd96', '#43b8fa', '#ac87f5']
@@ -10,13 +13,34 @@ export const STEP_MS = 300
 export const TURN_MS = 45000
 export const CHOICE_MS = 20000
 
-export type TileKind = 'start' | 'land' | 'chance' | 'bonus' | 'tax' | 'harbor' | 'market' | 'park'
+export const MODES = [40, 'build40', 28] as const
+export type Mode = (typeof MODES)[number]
+export type TileKind =
+  | 'start'
+  | 'land'
+  | 'chance'
+  | 'bonus'
+  | 'tax'
+  | 'harbor'
+  | 'market'
+  | 'park'
+  | 'hub'
+  | 'utility'
+  | 'bottle'
+  | 'chest'
+  | 'storm'
+  | 'reef'
+  | 'beach'
 export interface Tile {
   id: number
   kind: TileKind
   name: string
   district?: number
   price?: number
+  build?: number
+  // Base rent, one to four villas, then a resort.
+  rents?: number[]
+  fee?: number
 }
 function land(id: number, name: string, district: number, price: number): Tile {
   return { id, name, kind: 'land', district, price }
@@ -51,6 +75,10 @@ export const TILES: Tile[] = [
   land(26, '星光港', 5, 1200),
   land(27, '月亮湾', 5, 1200),
 ]
+export function tilesFor(mode: Mode): Tile[] {
+  return mode === 28 ? TILES : CORAL_TILES
+}
+
 export interface Player {
   id: number
   name: string
@@ -59,10 +87,15 @@ export interface Player {
   bot: boolean
   online: boolean
   out: boolean
+  stranded: boolean
+  attempts: number
+  ride?: number
+  cards: number
 }
 export interface Property {
   owner: number
   level: number
+  mortgaged?: boolean
 }
 export interface GameLog {
   id: number
@@ -73,6 +106,10 @@ export interface Move {
   id: number
   from: number
   steps: number
+  rollMs?: number
+  stepMs?: number
+  jump?: boolean
+  to?: number
   at: number
   player: number
 }
@@ -81,7 +118,33 @@ export interface Choice {
   price: number
   upgrade: boolean
 }
-export type Phase = 'lobby' | 'roll' | 'moving' | 'choice' | 'result' | 'over'
+export interface Auction {
+  tile: number
+  bid: number
+  bidder: number | null
+  actor: number
+  passed: number[]
+}
+export interface Debt {
+  player: number
+  to: number | null
+  amount: number
+  reason: string
+}
+export interface Bundle {
+  cash: number
+  tiles: number[]
+  cards: number
+}
+export interface Trade {
+  from: number
+  to: number
+  give: Bundle
+  take: Bundle
+}
+export type Management = 'build' | 'sell' | 'mortgage' | 'redeem'
+export type Phase =
+  'card' | 'auction' | 'debt' | 'trade' | 'lobby' | 'roll' | 'moving' | 'choice' | 'result' | 'over'
 export interface Match {
   code: string
   host: number
@@ -90,7 +153,14 @@ export interface Match {
   players: Player[]
   turn: number
   round: number
+  mode: Mode
   die: number
+  dice: [number, number]
+  doubles: number
+  card: Card | null
+  auction: Auction | null
+  debt: Debt | null
+  trade: Trade | null
   properties: Record<number, Property>
   choice: Choice | null
   logs: GameLog[]
@@ -102,21 +172,38 @@ export interface GameState extends Match {
   me: number
   token: string
   now: number
+  private?: boolean
+}
+export interface HallRoom {
+  code: string
+  mode: Mode
+  host: string
+  count: number
 }
 export type Action =
-  | { type: 'solo' | 'create'; name: string }
+  | { type: 'solo'; name: string; mode?: Mode }
+  | { type: 'create'; name: string; mode?: Mode; private?: boolean }
   | { type: 'join'; name: string; code: string }
-  | { type: 'resume'; code: string; token: string }
+  | { type: 'resume'; code: string; token: string; ifVacant?: boolean }
   | { type: 'start'; fill: boolean }
   | { type: 'rename'; name: string }
+  | { type: 'ride'; ride: number }
+  | { type: 'settle' }
+  | { type: 'liquidate'; tile: number }
+  | { type: 'bid'; amount: number }
+  | { type: Management; tile: number }
+  | { type: 'trade'; to: number; give: Bundle; take: Bundle; confirmGift?: boolean }
+  | { type: 'accept' | 'decline' | 'cancel' | 'rescue' | 'pay' | 'bankrupt' | 'continue' }
   | { type: 'leave' | 'roll' | 'buy' | 'pass' | 'restart' }
 
 export interface ServerEvents {
+  rooms: (rooms: HallRoom[]) => void
   state: (state: GameState) => void
   notice: (message: string) => void
   left: () => void
 }
 export interface ClientEvents {
+  hall: (watch: boolean) => void
   action: (action: Action) => void
 }
 
@@ -131,7 +218,15 @@ export function rent(tile: Tile, level: number): number {
 export function netWorth(match: Match, player: Player): number {
   return Object.entries(match.properties).reduce((total, [id, property]) => {
     if (property.owner !== player.id) return total
-    const tile = TILES[Number(id)]
+    const tile = tilesFor(match.mode)[Number(id)]
+    if (match.mode !== 28) {
+      return (
+        total +
+        (tile.price ?? 0) +
+        property.level * (tile.build ?? 0) -
+        (property.mortgaged ? mortgage(tile) : 0)
+      )
+    }
     return total + (tile.price ?? 0) + (property.level - 1) * upgradePrice(tile)
   }, player.cash)
 }

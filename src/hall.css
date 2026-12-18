@@ -1,0 +1,404 @@
+#scene[aria-hidden='true'] { pointer-events: none; }
+#hall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(396px, 35vw, 530px);
+  align-items: center;
+  max-width: 1740px;
+  margin: auto;
+  gap: 2vw;
+  padding: 0 max(5.6vw, env(safe-area-inset-right)) 0 max(2vw, env(safe-area-inset-left));
+}
+.hall-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: min(75dvh, 44vw, 770px);
+  padding-bottom: 2%;
+}
+#hall h1 {
+  flex: 0 0 auto;
+  height: 23%;
+  justify-content: center;
+  font-size: min(7.05vw, 11.3dvh, 118px);
+  -webkit-text-stroke-width: .019em;
+  letter-spacing: .03em;
+  transform: skewX(-7deg) rotate(-5deg);
+  filter: drop-shadow(0 .073em #0d4679) drop-shadow(0 .082em .047em #00629185);
+}
+#hall h1 span, #hall h1 b {
+  text-shadow:
+    -.045em .045em #105185, .045em .045em #105185,
+    -.045em -.045em #105185, .045em -.045em #105185,
+    0 .065em #105185, 0 -.065em #105185, .065em 0 #105185, -.065em 0 #105185;
+}
+#hall-mark {
+  width: 1.67em;
+  transform: skewX(7deg) rotate(-4deg);
+  margin: -.07em -.015em 0 -.21em;
+}
+#hall-stage {
+  flex: 1;
+  width: 100%;
+  margin-top: 4%;
+}
+#hall-card {
+  --gap: clamp(17px, 1.5vw, 24px);
+  --pad: clamp(24px, 2.15vw, 36px);
+  padding: var(--pad) var(--pad) calc(var(--pad) * .65);
+  border: 4px solid white;
+  border-radius: clamp(28px, 2.58vw, 42px);
+  background: linear-gradient(150deg,#fff 28%,#f1faff);
+  box-shadow: 0 7px 0 #b9e3f7, 0 12px 0 #0563a333, 0 23px 56px #0456964d;
+  font-size: clamp(15px, 1.22vw, 19px);
+  max-height: 92dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.hall-title, .hall-name, .hall-list-title, #hall-status, .seat-count {
+  display: flex;
+  align-items: center;
+}
+.hall-title {
+  gap: .47em;
+}
+.hall-title > img {
+  width: 2.52em;
+  filter: drop-shadow(0 3px 2px #08498136);
+}
+.hall-title h2 {
+  font-size: 1.63em;
+  font-weight: 900;
+  letter-spacing: .025em;
+}
+#hall-status {
+  margin-left: auto;
+  font-size: .8em;
+  gap: .45em;
+  color: #497692;
+}
+#hall-status::before {
+  content: '';
+  width: .65em;
+  height: .65em;
+  background: #25c58b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 .22em #ddfaeb;
+}
+.offline #hall-status::before {
+  background: #ed9b1c;
+  box-shadow: 0 0 0 .22em #fff2ce;
+}
+#hall-sound {
+  background: #eaf6ff;
+  color: #277fb8;
+  width: 2.17em;
+  height: 2.17em;
+  border-radius: 50%;
+  margin-left: .3em;
+}
+.hall-name {
+  margin: var(--gap) 0;
+  border-radius: 16px;
+  background: #edf6fc;
+  border: 2px solid #d7ebf8;
+  padding: 0 1.05em;
+  gap: 1em;
+  font-size: .88em;
+  white-space: nowrap;
+  color: #487898;
+  cursor: text;
+}
+.hall-name:focus-within {
+  background: white;
+  border-color: #36baf5;
+}
+.hall-name b {
+  border-right: 2px solid #cfe4f2;
+  padding-right: 1em;
+}
+.hall-name #hall-name {
+  padding: 0;
+  height: clamp(40px,3.25vw,52px);
+  outline: 0;
+  background: none;
+  border: none;
+}
+.hall-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .85em;
+}
+.hall-actions button {
+  height: 3.05em;
+  font-size: 1.07em;
+  font-weight: 900;
+  border-radius: 1.15em;
+  padding: 0 .5em;
+}
+.hall-actions svg {
+  stroke-width: 3;
+}
+.hall-actions .primary {
+  box-shadow: inset 0 .16em #fff6ac, inset 0 -.16em #ffb00b, 0 .22em #ed9004, 0 .4em .65em #ffae1538;
+}
+.hall-actions .blue {
+  box-shadow: inset 0 .16em #84e4ff, inset 0 -.16em #1185df, 0 .22em #0a6fbd, 0 .4em .65em #179eed33;
+}
+.hall-list-title {
+  justify-content: space-between;
+  margin: calc(var(--gap) + 7px) 0 .62em;
+}
+.hall-list-title h3 {
+  display: flex;
+  gap: .45em;
+  align-items: center;
+  font-weight: 850;
+  margin: 0;
+  font-size: 1em;
+}
+#room-count {
+  color: #177eb9;
+  background: #dff3ff;
+  border-radius: .8em;
+  padding: .08em .6em;
+  font-size: .81em;
+}
+#room-count:empty { display: none; }
+#refresh-rooms {
+  font-size: .84em;
+  color: #187cba;
+  gap: .38em;
+  height: 2.1em;
+}
+#room-list {
+  height: clamp(185px, 24dvh, 258px);
+  background: #eaf6fd;
+  border-radius: 1.2em;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #a2d8ee transparent;
+  overscroll-behavior: contain;
+  padding: 7px;
+}
+.no-rooms {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  gap: .3em;
+  color: #406788;
+}
+.no-rooms img {
+  height: 42%;
+  filter: drop-shadow(0 .23em .18em #076da737);
+  animation: drift 3.6s ease-in-out infinite;
+}
+@keyframes drift {
+  0%,100% { transform: translateY(1px) rotate(3deg); }
+  50% { transform: translateY(-3px) rotate(-3deg); }
+}
+.no-rooms span {
+  font-size: .82em;
+  color: #61839e;
+  font-weight: 550;
+}
+.hall-room {
+  display: flex;
+  gap: .72em;
+  width: 100%;
+  padding: .6em .72em;
+  border: 2px solid #fff;
+  border-radius: 1em;
+  background: white;
+  box-shadow: 0 2px #cde6f5;
+  text-align: left;
+  font-size: .91em;
+}
+.hall-room + .hall-room { margin-top: 7px; }
+.hall-room:hover { border-color: #64c8f9; }
+.hall-room img { width: 2.45em; }
+.room-owner {
+  display: grid;
+  gap: .16em;
+  min-width: 0;
+  margin-right: auto;
+}
+.room-owner b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room-owner small, .seat-count {
+  color: #517a97;
+  font-variant-numeric: tabular-nums;
+}
+.seat-count { gap: .34em; font-size: .9em; }
+.hall-room strong {
+  font-size: .91em;
+  color: #0878c5;
+  padding: .49em .9em;
+  border-radius: .9em;
+  background: #def3ff;
+}
+.hall-footer {
+  display: flex;
+  align-items: center;
+  margin-top: .85em;
+}
+.hall-footer::before {
+  content: '';
+  height: 1.05em;
+  width: 1px;
+  background: #cddfeb;
+}
+#practice { order: -1; }
+.hall-footer button {
+  flex: 1;
+  font-size: .92em;
+  color: #326e97;
+  gap: .45em;
+  min-height: 2.2em;
+}
+.hall-footer button:hover { color: #0585cd; }
+.listing-hint {
+  text-align: center;
+  font-size: 13px;
+  margin: -6px 0 14px;
+  font-weight: 600;
+  color: #08785c;
+}
+#hall-dialog fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+#hall-dialog legend {
+  color: #4a6883;
+  font-size: 14px;
+}
+#hall-dialog .mode-option {
+  color: var(--navy);
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+}
+#hall-dialog .mode-option input {
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+#hall-dialog .mode-option:has(:focus-visible) { outline: 2px solid #138bdd; }
+#hall-dialog .mode-option:has(:checked) {
+  background: #fff9d9;
+  border-color: #ffc240;
+}
+#hall-dialog .mode-option:not(:has(:checked)) svg { visibility: hidden; }
+#hall-dialog form > label + label, .private-room { margin-top: 18px; }
+#privacy-hint {
+  margin: 7px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5f809a;
+}
+#hall-dialog .primary { margin-top: 21px; }
+#code {
+  text-align: center;
+  letter-spacing: .25em;
+  font-size: 22px;
+}
+#code::placeholder { font-size: 16px; letter-spacing: 0; }
+@media (max-height: 675px) {
+  #hall-card { --pad: 18px; --gap: 12px; font-size: 15px; }
+  #room-list { height: clamp(116px, 24dvh, 167px); }
+}
+@media (max-width: 850px) and (min-height: 560px), (max-aspect-ratio: 97/100) {
+  #hall {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) auto;
+    gap: 1dvh;
+    padding: max(10px,env(safe-area-inset-top)) 3.8vw max(3.7dvh,env(safe-area-inset-bottom));
+    justify-items: center;
+  }
+  .hall-hero {
+    align-self: end;
+    height: 100%;
+    max-height: 49dvh;
+    width: 100%;
+    padding: 0;
+  }
+  #hall h1 {
+    font-size: min(11vw,5.5dvh,59px);
+    height: 22%;
+  }
+  #hall-stage { margin-top: 1.4dvh; }
+  #hall-card {
+    width: min(100%, 478px);
+    --pad: clamp(15px, 2.24dvh, 24px);
+    --gap: clamp(12px, 1.75dvh, 19px);
+    font-size: clamp(14px, 2dvh, 17px);
+    border-radius: 26px;
+    max-height: 69dvh;
+    border-width: 3px;
+  }
+  .hall-title > img { width: 2.18em; }
+  .hall-title h2 { font-size: 1.42em; }
+  .hall-name #hall-name { height: 2.4em; }
+  .hall-actions button { height: 2.94em; }
+  #room-list { height: clamp(112px, 19.7dvh, 213px); }
+  .hall-list-title { margin-bottom: .38em; }
+  .hall-footer { margin-top: .56em; }
+}
+@media (max-width: 380px) {
+  #hall-card { --pad: 12px; font-size: 14px; }
+  #hall-dialog .mode-option { padding: 8px; gap: 6px; }
+  #hall-dialog .mode-option img { width: 35px; }
+  #hall-dialog .mode-option span { font-size: 11px; }
+  #privacy-hint { font-size: 12px; }
+  .hall-room { gap: .52em; }
+  .hall-room img { width: 1.87em; }
+  .hall-name { font-size: 13px; }
+  #room-list { padding: 5px; }
+}
+@media (min-aspect-ratio: 98/100) and (max-height: 559px) {
+  #hall { grid-template-columns: 1fr min(48%,400px); padding-right: 2vw; }
+  #hall-card { --gap: 9px; --pad: 12px; font-size: 13px; border-width: 2px; border-radius: 23px; }
+  #hall h1 { font-size: min(7vw, 10vh); }
+  .hall-name #hall-name { height: 30px; }
+  #room-list { height: max(82px, 26dvh); }
+  .hall-list-title { margin: 10px 0 3px; }
+  .hall-footer { margin-top: .4em; }
+  .no-rooms span { display:none; }
+}
+@media (max-height: 499px) {
+  dialog:is([data-panel='lobby'], [data-panel='room'], #hall-dialog) {
+    padding: 12px 18px;
+    width: min(450px, 94vw);
+    max-height: 92dvh;
+  }
+  dialog:is([data-panel='lobby'], [data-panel='room'], #hall-dialog) h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+  }
+  dialog .room-mode { margin: 0 0 6px; font-size: 12px; }
+  dialog .share { padding: 4px 10px; }
+  dialog .seats { margin: 9px 0; }
+  dialog .seat { font-size: 13px; gap: 1px; }
+  dialog .seat img, dialog .seat span { width: 56px; }
+  dialog .note { margin-top: 7px; }
+  .listing-hint { margin: 0 0 6px; font-size: 12px; }
+  dialog .plain { margin-top: 10px; }
+  dialog .wide, #hall-dialog .primary { height: 36px; margin-top: 9px; }
+  #hall-dialog .mode-option { margin-top: 7px; padding: 6px 10px; }
+  #hall-dialog .mode-option img { width: 42px; }
+  #hall-dialog .private-room { margin-top: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .no-rooms img { animation: none; }
+}

@@ -1,0 +1,95 @@
+#feedback-dialog {
+  width: min(424px, 94vw);
+}
+#feedback-dialog fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 18px;
+  border: 0;
+  gap: 8px;
+}
+#feedback-dialog legend, #feedback-dialog label[for] {
+  font-size: 14px;
+  padding: 0;
+  color: #416483;
+  margin-bottom: 8px;
+}
+#feedback-dialog fieldset label {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  height: 41px;
+  border: 2px solid #dfedf8;
+  border-radius: 14px;
+  background: #f2f8fd;
+  cursor: pointer;
+}
+#feedback-dialog fieldset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#feedback-dialog label:has(:checked) {
+  color: #126caa;
+  background: #e0f5ff;
+  border-color: #44b6f4;
+}
+#feedback-dialog label:has(:focus-visible) {
+  outline: 2px solid #0b83c9;
+}
+#feedback-dialog label[for] {
+  display: flex;
+  justify-content: space-between;
+}
+#feedback-count {
+  color: #65839d;
+  font-weight: 550;
+  font-size: 13px;
+}
+#feedback-dialog textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #d6e6f2;
+  background: #f3f9fd;
+  color: var(--navy);
+  border-radius: 15px;
+  font: inherit;
+  line-height: 1.55;
+  font-size: 16px;
+  font-weight: 500;
+  resize: vertical;
+  min-height: 87px;
+  user-select: text;
+}
+#feedback-dialog textarea:focus {
+  border-color: #36baf5;
+  background: white;
+  outline: none;
+}
+.feedback-info, .feedback-error, .feedback-thanks p {
+  margin-top: 9px;
+  color: #5b7691;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.feedback-error { color: #bc3d32; }
+.feedback-thanks { text-align: center; }
+.feedback-thanks img { margin: 0 auto 8px; width: 81px; }
+.feedback-thanks b { user-select: text; }
+#feedback-dialog .feedback-thanks h2 { margin-bottom: 7px; }
+@media (max-height: 530px) {
+  #feedback-dialog { padding-block: 14px; max-height: 94dvh; }
+  #feedback-dialog textarea { height: 92px; }
+  #feedback-dialog fieldset, #feedback-dialog form h2 { margin-bottom: 8px; }
+  #feedback-dialog .wide { margin-top: 8px; height: 38px; }
+}

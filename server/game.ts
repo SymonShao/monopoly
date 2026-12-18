@@ -1,6 +1,10 @@
+import { CoralRules } from './coral'
+import { GameError } from './errors'
+export { GameError } from './errors'
 import { randomInt } from 'node:crypto'
 import {
   CHOICE_MS,
+  CORAL_START_CASH,
   LAP_BONUS,
   MAX_LEVEL,
   MAX_ROUNDS,
@@ -12,6 +16,8 @@ import {
   netWorth,
   rent,
   upgradePrice,
+  type Action,
+  type Mode,
   type Match,
   type Phase,
   type Player,
@@ -28,10 +34,19 @@ const CHANCE = [
   ['请朋友吃冰淇淋', -100],
 ] as const
 
-export class GameError extends Error {}
-
 function freshPlayer(id: number, name: string, bot = false): Player {
-  return { id, name, bot, online: true, cash: START_CASH, position: 0, out: false }
+  return {
+    id,
+    name,
+    bot,
+    online: true,
+    cash: START_CASH,
+    position: 0,
+    out: false,
+    stranded: false,
+    attempts: 0,
+    cards: 0,
+  }
 }
 
 export function cleanName(name: unknown, id: number) {
@@ -44,14 +59,23 @@ export function cleanName(name: unknown, id: number) {
 export class Game {
   readonly state: Match
   private sequence = 0
+  private coral?: CoralRules
 
   constructor(
     code: string,
     solo: boolean,
     private random: (max: number) => number = randomInt,
+    mode: Mode = 28,
   ) {
     this.state = {
       code,
+      mode,
+      dice: [0, 0],
+      doubles: 0,
+      card: null,
+      auction: null,
+      debt: null,
+      trade: null,
       solo,
       host: 0,
       phase: 'lobby',
@@ -66,6 +90,9 @@ export class Game {
       deadline: 0,
       move: null,
     }
+    if (mode !== 28) {
+      this.coral = new CoralRules(this.state, random, (message, id) => this.log(message, id))
+    }
   }
 
   get current() {
@@ -78,6 +105,10 @@ export class Game {
     if (players.length >= 4) throw new GameError('房间已满')
     const id = NAMES.findIndex((_, index) => !players.some((p) => p.id === index))
     const player = freshPlayer(id, cleanName(name, id), bot)
+    if (this.coral) {
+      player.cash = CORAL_START_CASH
+      player.ride = id
+    }
     if (!bot && !players.some((p) => p.online && !p.bot)) this.state.host = id
     players.push(player)
     players.sort((a, b) => a.id - b.id)
@@ -115,6 +146,7 @@ export class Game {
     }
     const humans = state.players.filter((p) => !p.bot && p.online)
     if (humans.length && !humans.some((p) => p.id === state.host)) state.host = humans[0].id
+    if (this.coral) return this.coral.presence(player, status)
     if (player.id !== state.turn || (state.phase !== 'roll' && state.phase !== 'choice')) return
     // Allow a brief reconnection window before taking over a disconnected turn.
     if (status === 'offline' && !state.solo) {
@@ -132,7 +164,7 @@ export class Game {
     if (fill && !restart) while (state.players.length < 4) this.add('', true)
     for (const player of state.players) {
       player.position = 0
-      player.cash = START_CASH
+      player.cash = this.coral ? CORAL_START_CASH : START_CASH
       player.out = false
     }
     state.turn = state.players[0].id
@@ -143,11 +175,21 @@ export class Game {
     state.move = null
     state.logs = []
     state.winner = null
+    if (this.coral) return this.coral.start()
     this.log('游戏开始，每人获得 ' + START_CASH + ' 金币')
     this.waitForInput('roll')
   }
 
+  command(id: number, action: Action) {
+    if (this.coral) return this.coral.input(id, action)
+    if (action.type === 'buy' || action.type === 'pass' || action.type === 'roll') {
+      return this.input(id, action.type)
+    }
+    throw new GameError('当前模式不支持此操作')
+  }
+
   input(id: number, action: 'roll' | 'buy' | 'pass') {
+    if (this.coral) return this.coral.input(id, { type: action })
     const state = this.state
     if (id !== state.turn) throw new GameError('还没轮到你')
     if (state.phase === 'roll' && action === 'roll') return this.roll()
@@ -157,6 +199,7 @@ export class Game {
 
   // Called by the server timer, never by a socket event directly.
   tick() {
+    if (this.coral) return this.coral.tick()
     const state = this.state
     switch (state.phase) {
       case 'roll':

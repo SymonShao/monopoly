@@ -16,7 +16,11 @@ const beaches = [
 ]
 function seaMaterial() {
   return new T.ShaderMaterial({
-    uniforms: { clock: { value: 0 }, beaches: { value: beaches.map((b) => new T.Vector3(...b)) } },
+    uniforms: {
+      clock: { value: 0 },
+      hall: { value: false },
+      beaches: { value: beaches.map((b) => new T.Vector3(...b)) },
+    },
     vertexShader: `
       varying vec2 p;
       void main(){
@@ -27,6 +31,7 @@ function seaMaterial() {
     fragmentShader: `
       varying vec2 p;
       uniform float clock;
+      uniform bool hall;
       uniform vec3 beaches[8];
       float hash(vec2 p){
         vec3 a=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
@@ -42,6 +47,7 @@ function seaMaterial() {
       void main(){
         vec2 q=abs(p)-5.45;
         float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.39;
+        if(hall) d=length(p*vec2(1.,5.85/3.7))-5.85;
         for(int i=0;i<8;i++){
           vec3 b=beaches[i];
           d=min(d,length((p-b.xy)*vec2(1.,1.28))-b.z);
@@ -63,6 +69,7 @@ function seaMaterial() {
         float foam=lace*(.28+b*.51)+(1.-smoothstep(.0,.26,edge))*.53;
         col=mix(col,vec3(.93,1.,1.),min(1.,foam+glints));
         col*=1.-.22*(1.-smoothstep(.0,.21,d));
+        if(hall) col=mix(col,vec3(.04,.49,.85),smoothstep(8.,30.,-p.y)*.67);
         gl_FragColor=sRGBTransferEOTF(vec4(col,1.));
         #include <colorspace_fragment>
       }`,
@@ -106,6 +113,7 @@ function island(parent: T.Scene, x: number, z: number, r: number, seed: number) 
     rock.add(m)
   }
   bake(rock)
+  return rock
 }
 
 export function createOcean(scene: T.Scene) {
@@ -114,9 +122,11 @@ export function createOcean(scene: T.Scene) {
   sea.position.y = SEA
   sea.rotation.x = -Math.PI / 2
   scene.add(sea)
-  beaches.forEach(([x, z, r], i) => island(scene, x, z, r, i))
+  const islets = beaches.map(([x, z, r], i) => island(scene, x, z, r, i))
+  // In the lower lobby camera, leave open water behind the tower and the waving characters.
+  const hallCoast = new Map([[2, [-10, -7]], [3, [9.35, -17]], [7, [-11, -19]]])
   const boats: T.Group[] = []
-  new GLTFLoader().load('/sailboat.glb', (gltf) => {
+  new GLTFLoader().load(import.meta.env.BASE_URL + 'sailboat.glb', (gltf) => {
     const model = gltf.scene
     model.traverse((obj) => {
       if (obj instanceof T.Mesh) obj.castShadow = true
@@ -186,8 +196,17 @@ export function createOcean(scene: T.Scene) {
   ])
   scene.add(sparkles)
   const m = new T.Object3D()
-  return (time: number) => {
+  return (time: number, hall = false) => {
     mat.uniforms.clock.value = time
+    if (mat.uniforms.hall.value !== hall) {
+      mat.uniforms.hall.value = hall
+      for (const [i, offset] of hallCoast) {
+        const [x, z] = hall ? offset : beaches[i]
+        islets[i].position.x = x
+        islets[i].position.z = z
+        mat.uniforms.beaches.value[i].set(x, z, beaches[i][2])
+      }
+    }
     buoys.forEach((b, i) => {
       b.position.y = SEA + 0.019 * Math.cos(3 * time + i)
       b.rotation.z = 0.13 * Math.sin(time * 2 + i * 7)
@@ -196,9 +215,9 @@ export function createOcean(scene: T.Scene) {
       const { x, z, angle } = b.userData
       const s = 0.61 * Math.sin(time * 0.28 + i)
       b.position.set(
-        x + Math.cos(angle) * s,
+        (hall && i === 2 ? -6.94 : x) + Math.cos(angle) * s,
         SEA + 0.018 * Math.cos(time * 2.51 + i),
-        z - Math.sin(angle) * s,
+        (hall && i === 2 ? -14.2 : z) - Math.sin(angle) * s,
       )
       b.rotation.set(
         0.058 * Math.sin(time * 2.2 + i * 6),

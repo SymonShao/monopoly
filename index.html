@@ -16,28 +16,45 @@
   <body>
     <main id="game" aria-label="海岛大亨">
       <canvas id="scene" aria-label="海岛棋盘，拖动旋转，滚轮或双指缩放，点选棋格查看详情"></canvas>
-      <div id="pointer" hidden></div>
-      <header>
-        <h1><img id="mark" alt="" /><span>海岛</span><b>大亨</b></h1>
-        <div id="round"></div>
-        <nav>
-          <button id="play" class="paper"></button>
-          <button id="sound" class="circle paper" aria-label="音效"></button>
-          <button id="settings" class="circle paper" aria-label="游戏设置" title="游戏设置"></button>
-        </nav>
-      </header>
-      <div id="roster" aria-label="玩家列表"></div>
-      <div id="controls" aria-live="polite"></div>
-      <div id="left-tools" class="tools">
-        <button class="glass" id="history" aria-label="对局记录"></button>
-        <button class="glass" id="help" aria-label="游戏规则"></button>
-      </div>
-      <div id="camera" class="tools">
-        <button class="circle paper" id="angle" aria-label="切换视角" title="切换俯视和立体视角"></button>
-        <button class="circle paper" id="restore" aria-label="还原视角" title="还原视角"></button>
+      <section id="hall" aria-label="游戏大厅" hidden>
+        <div class="hall-hero">
+          <h1><img id="hall-mark" alt="" /><span>海岛</span><b>大亨</b></h1>
+          <div id="hall-stage" aria-hidden="true"></div>
+        </div>
+        <div id="hall-card"></div>
+      </section>
+      <div id="hud" hidden>
+        <div id="pointer" hidden></div>
+        <header>
+          <h1><img id="mark" alt="" /><span id="brand">珊瑚岛</span><b>大亨</b></h1>
+          <div id="round"></div>
+          <nav>
+            <button id="play" class="paper"></button>
+            <button id="sound" class="circle paper" aria-label="音效"></button>
+            <button id="settings" class="circle paper" aria-label="游戏设置" title="游戏设置"></button>
+          </nav>
+        </header>
+        <button class="glass" id="mode" aria-label="切换棋盘"></button>
+        <div id="actions" hidden>
+          <button class="paper" id="assets" title="管理地产与查看地契"></button>
+          <button class="paper" id="trade" title="岛主交易"></button>
+          <button class="paper" id="rides" title="选择棋子"></button>
+        </div>
+        <div id="roster" aria-label="玩家列表"></div>
+        <aside id="land-info" class="paper" aria-label="同色地产定位" hidden></aside>
+        <div id="controls" aria-live="polite"></div>
+        <div id="left-tools" class="tools">
+          <button class="glass" id="history" aria-label="对局记录"></button>
+          <button class="glass" id="help" aria-label="游戏规则"></button>
+        </div>
+        <div id="camera" class="tools">
+          <button class="circle paper" id="angle" aria-label="切换视角" title="切换俯视和立体视角"></button>
+          <button class="circle paper" id="restore" aria-label="还原视角" title="还原视角"></button>
+        </div>
       </div>
       <div id="connection" hidden>正在重连…</div>
       <dialog id="dialog"></dialog>
+      <dialog id="hall-dialog"></dialog>
       <div id="toast" role="status" hidden></div>
     </main>
     <div id="splash">

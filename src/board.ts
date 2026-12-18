@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { createLandFocus } from './landFocus'
+import { createBandNames } from './tileNames'
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js'
 import { FontLoader, type FontData } from 'three/addons/loaders/FontLoader.js'
 import fontData from 'three/examples/fonts/helvetiker_bold.typeface.json'
@@ -26,6 +28,11 @@ import {
 export const HEIGHT = 0.18,
   EDGE = 4.83,
   SPACING = 1.3
+const landWidth = 1.245, landDepth = 1.81
+const strip = {
+  width: 1.176, height: 0.087, depth: 0.403, y: 0.008, z: -0.645,
+  yaw: (side: number) => (side * Math.PI) / 2,
+}
 export function tileCenter(i: number) {
   const n = i % 7,
     along = n === 0 ? -EDGE : (n - 3.5) * SPACING
@@ -134,6 +141,8 @@ export function createBoard(scene: T.Scene) {
   box(base, 11.65, 0.141, 11.65, 0.067, 0xffdf8b, 0, -0.149)
   box(base, 11.56, 0.105, 11.56, 0.05, 0xc68345, 0, -0.11)
   bake(base)
+  const { highlightLand, select } = createLandFocus(scene, TILES, tileCenter, strip.yaw, landWidth, landDepth)
+  const updateNames = createBandNames(scene, TILES, DISTRICTS, tileCenter, strip)
   const spaces: T.Group[] = [],
     labels: T.Group[] = [],
     specials: T.Group[] = [],
@@ -147,27 +156,29 @@ export function createBoard(scene: T.Scene) {
     const tint =
       tile.kind === 'land'
         ? 0xfff9e7
-        : {
-            start: 0xff6950,
-            chance: 0xa26bfa,
-            harbor: 0x34bcff,
-            tax: 0xff8857,
-            bonus: 0xffc226,
-            market: 0xffce38,
-            park: 0x56dea6,
-          }[tile.kind]
+        : (
+            {
+              start: 0xff6950,
+              chance: 0xa26bfa,
+              harbor: 0x34bcff,
+              tax: 0xff8857,
+              bonus: 0xffc226,
+              market: 0xffce38,
+              park: 0x56dea6,
+            } as Record<string, number>
+          )[tile.kind]
     const p = group(scene)
     p.position.copy(tileCenter(i))
     spaces.push(p)
-    const w = corner || side % 2 ? 1.81 : 1.245,
-      d = corner || !(side % 2) ? 1.81 : 1.245
+    const w = corner || side % 2 ? landDepth : landWidth,
+      d = corner || !(side % 2) ? landDepth : landWidth
     const foundation = group(p)
     box(foundation, w, 0.263, d, 0.094, tint, 0, -0.145)
     box(foundation, w - 0.022, 0.115, d - 0.022, 0.057, tint, 0, -0.0575)
     if (tile.kind === 'land') {
       const band = group(foundation)
-      band.rotation.y = (side * Math.PI) / 2
-      box(band, 1.176, 0.087, 0.403, 0.043, DISTRICTS[tile.district!], 0, 0.008, -0.645)
+      band.rotation.y = strip.yaw(side)
+      box(band, strip.width, strip.height, strip.depth, 0.043, DISTRICTS[tile.district!], 0, strip.y, strip.z)
     }
     bake(foundation)
     const target = foundation.children[0] as T.Mesh
@@ -264,8 +275,8 @@ export function createBoard(scene: T.Scene) {
   )
   hover.visible = false
   function highlight(id: number) {
-    hover.visible = id >= 0
-    if (id < 0) return
+    hover.visible = !highlightLand(id) && id >= 0
+    if (!hover.visible) return
     hover.position.copy(spaces[id].position)
     hover.position.y += 0.05
     const side = Math.floor(id / 7)
@@ -310,5 +321,5 @@ export function createBoard(scene: T.Scene) {
       object.position.z = taken ? (id === 0 ? 0.717 : side ? 0.248 : count > 2 ? 0.662 : 0.562) : 0
     })
   }
-  return { targets, highlight, sync, update }
+  return { targets, highlight, select, sync, update, updateNames }
 }

@@ -582,15 +582,6 @@ dialog h2 {
   background: #e6f0f8;
   color: #476f91;
 }
-.intro {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: -5px 0 11px;
-}
-.intro img {
-  width: 23%;
-}
 label {
   font-size: 14px;
   display: grid;
@@ -649,21 +640,6 @@ input::placeholder {
 }
 .row button {
   flex: 1;
-}
-.separate {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 19px 0 14px;
-  font-size: 13px;
-  color: #7290aa;
-}
-.separate::before,
-.separate::after {
-  content: '';
-  height: 1px;
-  flex: 1;
-  background: #d5e6f1;
 }
 .note {
   font-size: 13px;

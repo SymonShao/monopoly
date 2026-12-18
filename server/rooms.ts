@@ -1,10 +1,12 @@
 import { randomBytes, randomInt } from 'node:crypto'
 import type { Server as HttpServer } from 'node:http'
+import type { Express } from 'express'
 import { Server, type Socket } from 'socket.io'
-import type { Action, ClientEvents, Player, ServerEvents } from '../shared/game'
+import { MODES, type Action, type ClientEvents, type HallRoom, type Player, type ServerEvents } from '../shared/game'
 import { Game, GameError, cleanName } from './game'
 
 type Peer = Socket<ClientEvents, ServerEvents>
+const HALL = 'hall'
 interface Seat {
   room: Room
   player: Player
@@ -14,11 +16,13 @@ interface Seat {
 }
 interface Room {
   game: Game
+  private: boolean
   seats: Map<number, Seat>
   timer?: NodeJS.Timeout
+  lastListing?: HallRoom
 }
 
-export function attachRooms(http: HttpServer) {
+export function attachRooms(http: HttpServer, app?: Express) {
   const io = new Server<ClientEvents, ServerEvents>(http, {
     serveClient: false,
     maxHttpBufferSize: 8192,
@@ -26,8 +30,40 @@ export function attachRooms(http: HttpServer) {
   const rooms = new Map<string, Room>()
   const sessions = new Map<Peer, Seat>()
 
+  function publicListing(room: Room): HallRoom | undefined {
+    const { code, mode, phase, host } = room.game.state
+    // Offline players retain their places during the reconnection window.
+    const count = room.seats.size
+    if (room.private || phase !== 'lobby' || count >= 4) return
+    const owner = room.seats.get(host)
+    if (owner?.socket?.connected) return { code, mode, host: owner.player.name, count }
+  }
+
+  // Initial subscription, refresh and HTTP recovery all read the current seats.
+  function hallSnapshot() {
+    const list: HallRoom[] = []
+    for (const room of rooms.values()) {
+      const entry = publicListing(room)
+      if (entry) list.push(entry)
+    }
+    return list.reverse()
+  }
+
+  app?.get('/api/rooms', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json(hallSnapshot())
+  })
+
+  function updateListing(room: Room) {
+    const previous = room.lastListing
+    const next = publicListing(room)
+    if (next?.host === previous?.host && next?.count === previous?.count) return
+    room.lastListing = next
+    if (io.sockets.adapter.rooms.has(HALL)) io.to(HALL).emit('rooms', hallSnapshot())
+  }
+
   function publish(room: Room) {
     clearTimeout(room.timer)
+    updateListing(room)
     const state = room.game.state
     if (!room.seats.size) {
       rooms.delete(state.code)
@@ -38,7 +74,7 @@ export function attachRooms(http: HttpServer) {
     for (const { socket, player, token } of room.seats.values()) {
       if (!socket) continue
       connected++
-      socket.emit('state', { ...state, now, me: player.id, token })
+      socket.emit('state', { ...state, private: room.private, now, me: player.id, token })
     }
     // Pause abandoned games. A reconnect resumes the outstanding transition.
     if (connected && state.deadline) {
@@ -104,7 +140,11 @@ export function attachRooms(http: HttpServer) {
         do {
           code = String(randomInt(100000, 1000000))
         } while (rooms.has(code))
-        const room = { game: new Game(code, action.type === 'solo'), seats: new Map<number, Seat>() }
+        const room = {
+          game: new Game(code, action.type === 'solo', randomInt, MODES.find((m) => m === action.mode) ?? 28),
+          private: action.type === 'solo' || action.private === true,
+          seats: new Map<number, Seat>(),
+        }
         rooms.set(code, room)
         return enter(socket, room, action.name)
       }
@@ -118,6 +158,8 @@ export function attachRooms(http: HttpServer) {
         const room = findRoom(action.code)
         const seat = [...room.seats.values()].find((s) => s.token === action.token)
         if (!seat) throw new GameError('席位已过期，请重新加入')
+        if (action.ifVacant === true && seat.socket?.connected && seat.socket !== socket)
+          throw new GameError('该席位已在其他页面使用，可在大厅加入房间')
         return bind(socket, seat)
       }
     }
@@ -133,13 +175,8 @@ export function attachRooms(http: HttpServer) {
       case 'restart':
         room.game.start(player.id, false, true)
         break
-      case 'buy':
-      case 'pass':
-      case 'roll':
-        room.game.input(player.id, action.type)
-        break
       default:
-        throw new GameError('无效请求')
+        room.game.command(player.id, action)
     }
     publish(room)
   }
@@ -147,13 +184,22 @@ export function attachRooms(http: HttpServer) {
   io.on('connection', (socket) => {
     let windowStart = Date.now()
     let requests = 0
-    socket.on('action', (action) => {
+    function allowed() {
       const now = Date.now()
       if (now - windowStart >= 1000) {
         windowStart = now
         requests = 0
       }
-      if (++requests > 24) return
+      return ++requests <= 24
+    }
+    socket.on('hall', (watch) => {
+      if (watch === false) return socket.leave(HALL)
+      if (watch !== true || !allowed()) return
+      socket.join(HALL)
+      socket.emit('rooms', hallSnapshot())
+    })
+    socket.on('action', (action) => {
+      if (!allowed()) return
       try {
         handle(socket, action)
       } catch (error) {

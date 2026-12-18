@@ -183,7 +183,7 @@ export function makeDie() {
   })
   return bake(cube)
 }
-export const dieFaces: [number, number, number][] = [
+const dieFaces: [number, number, number][] = [
   [0, 0, 0],
   [0, Math.PI / 2, 0],
   [-Math.PI / 2, 0, 0],
@@ -191,6 +191,27 @@ export const dieFaces: [number, number, number][] = [
   [0, -Math.PI / 2, 0],
   [0, Math.PI, 0],
 ]
+
+// Pips are drawn in the local +Z plane. Undo the selected face's rotation,
+// then lift its normal from +Z to +Y so any yaw keeps that number on top.
+const faceUp = dieFaces.map((angles) =>
+  new T.Quaternion()
+    .setFromEuler(new T.Euler(-Math.PI / 2, 0, 0))
+    .multiply(new T.Quaternion().setFromEuler(new T.Euler(...angles)).invert()),
+)
+
+export function poseDie(mesh: T.Object3D, value: number, lane: -1 | 0 | 1, progress: number) {
+  const side = lane || -1
+  const t = Math.min(1, progress / 0.53)
+  const spin = (1 - t) ** 2
+  const arc = (u: number) => 4 * u * (1 - u)
+  const hop = t < 0.7 ? arc(t / 0.7) : 0.18 * arc((t - 0.7) / 0.3)
+  mesh.rotation.set(spin * (10 + side), side * (0.28 + spin * 12), side * spin * 7, 'YXZ')
+  mesh.quaternion.multiply(faceUp[value - 1])
+  mesh.position.set(lane * (0.77 + 0.3 * spin + 0.16 * hop), 1.2 * hop, 0.82 * spin - 0.27 * hop)
+  const scale = Math.min(1, progress / 0.11, (1 - progress) / 0.09)
+  mesh.scale.setScalar(scale * (1.06 + 0.14 * hop))
+}
 
 export function coin() {
   const c = new T.Group()

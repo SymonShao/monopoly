@@ -1,0 +1,981 @@
+/* Mode and tools live outside the canvas, so their touch targets stay stable while orbiting. */
+#mode {
+  position: absolute;
+  left: var(--margin);
+  top: calc(var(--button) + clamp(16px, 2.7vh, 32px) + 22px);
+  font-size: clamp(12px, 0.96vw, 16px);
+  font-weight: 800;
+  border-radius: 30px;
+  padding: 0.57em 1em;
+  gap: 0.51em;
+}
+#actions {
+  position: absolute;
+  right: var(--margin);
+  top: 48%;
+  transform: translateY(-50%);
+  font-size: clamp(13px, 1.1vw, 19px);
+  display: grid;
+  gap: 1.15em;
+}
+#actions .paper {
+  flex-direction: column;
+  font-size: inherit;
+  width: 4.55em;
+  height: 5em;
+  border-radius: 1.35em;
+  gap: 0;
+}
+#actions img {
+  width: 2.94em;
+  height: 2.94em;
+  margin-top: -0.3em;
+  filter: drop-shadow(0 2px 1px #143d6436);
+}
+#actions b {
+  font-size: 0.9em;
+  line-height: 1.2;
+}
+#pointer.side.right {
+  margin-left: clamp(49px, 4.9vw, 83px);
+}
+#pointer.side.right::before,
+#pointer.side.right::after {
+  left: auto;
+  right: 100%;
+  border-color: transparent;
+  border-right-color: white;
+}
+#pointer.side.right::after {
+  margin: 0 -2px 0 0;
+  border-right-color: var(--tint);
+}
+#mode svg:first-child {
+  color: #ffdf47;
+}
+.last-dice {
+  font-size: 0.86em;
+  border-left: 1px solid #ffffff77;
+  padding-left: 0.81em;
+  letter-spacing: 0.02em;
+}
+.coral .roll img {
+  width: 2.53em;
+}
+.coral .roll {
+  gap: 0.27em;
+  width: auto;
+  min-width: 8.75em;
+  padding: 0 1.1em;
+}
+.coral .roll:has(.timer) {
+  font-size: clamp(18px, 2.59vh, 30px);
+  gap: 0.35em;
+}
+.coral #controls .primary {
+  display: inline-flex;
+  gap: 6px;
+}
+.coral .deal {
+  text-align: left;
+  gap: 0.45em;
+  white-space: normal;
+}
+.coral .status {
+  max-width: min(60vw, 700px);
+  width: max-content;
+  white-space: normal;
+  word-break: break-word;
+}
+.coral .status b {
+  max-width: 30em;
+}
+.coral .status .primary {
+  height: 34px;
+  font-size: 14px;
+}
+.coral .choice {
+  width: max-content;
+  max-width: 60vw;
+  gap: 1.19em;
+}
+.coral .choice .deal {
+  max-width: 16em;
+}
+.coral .choice .deal.upgrade {
+  max-width: min(20em, 83vw);
+}
+.coral .upgrade span {
+  white-space: nowrap;
+}
+@media (min-aspect-ratio: 106/100) and (max-width: 1000px) {
+  .coral #controls:has(.upgrade) {
+    left: 50%;
+  }
+  .coral .choice:has(.upgrade) {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100vw - 210px);
+    gap: 6px;
+  }
+  .coral .choice .upgrade {
+    padding: 0;
+    font-size: inherit;
+  }
+}
+@media (max-width: 370px) {
+  .coral .choice .upgrade > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+.coral .bid input {
+  width: 5em;
+  text-align: center;
+  padding: 0 4px;
+}
+.coral .bid input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.continue {
+  min-width: 9em;
+}
+.stranded {
+  position: absolute;
+  bottom: -0.72em;
+  right: 0.72em;
+  padding: 0.25em 0.72em;
+  color: white;
+  background: #cc5160;
+  border-radius: 1em;
+  font-size: 0.65em;
+  box-shadow: 0 2px 6px #19486322;
+}
+.stranded.rescue {
+  background: #1681cb;
+}
+.drawing #pointer {
+  display: none;
+}
+button:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.mode-option,
+.room-mode,
+.numbers,
+.stock,
+.property-actions,
+.district,
+.portfolio,
+.deed-summary,
+.offer-summary b,
+.offer-summary span,
+.deck-tabs,
+.trade-players,
+.negotiation,
+.offer-fields label,
+.my-money {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mode-option,
+.district button,
+.rides button,
+.trade-players button,
+.deck-tabs button {
+  background: #edf6fc;
+  border: 2px solid #dcebf7;
+  border-radius: 15px;
+}
+.mode-option {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  gap: 12px;
+  justify-content: start;
+  text-align: left;
+}
+.mode-option img {
+  width: 52px;
+  filter: drop-shadow(0 2px 2px #143c6c29);
+}
+.mode-option span {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+  color: #51718b;
+}
+.mode-option svg {
+  margin-left: auto;
+  color: #d79010;
+}
+button.selected {
+  background: #fff8d8;
+  border-color: #ffc538;
+}
+.room-mode {
+  justify-content: center;
+  margin: -10px 0 14px;
+  font-size: 14px;
+  color: #377ba5;
+}
+.coral
+  dialog:is(
+    [data-panel='trade'],
+    [data-panel='tile'],
+    [data-panel='ledger'],
+    [data-panel='assets'],
+    [data-panel='profile'],
+    [data-panel='rules']
+  ) {
+  width: min(454px, 94vw);
+}
+dialog[data-panel='trade'] {
+  width: min(500px, 94vw);
+}
+.coral dialog h2 {
+  margin-bottom: 16px;
+}
+.deed-summary {
+  border-radius: 13px;
+  justify-content: space-between;
+  padding: 13px 14px;
+  gap: 12px;
+  background: color-mix(in srgb, var(--tint) 15%, white);
+  border-left: 8px solid var(--tint);
+  font-size: 14px;
+}
+.deed-summary span {
+  font-size: 13px;
+  word-break: break-word;
+  text-align: right;
+}
+.deed-summary b {
+  white-space: nowrap;
+}
+.numbers {
+  justify-content: space-around;
+  background: #edf5fb;
+  border-radius: 13px;
+  padding: 13px 6px;
+  margin: 12px 0;
+  gap: 0;
+  color: #567897;
+  text-align: center;
+  font-size: 12px;
+}
+.numbers > div {
+  flex: 1;
+}
+.numbers > div + div {
+  border-left: 1px solid #cfdeea;
+}
+.numbers b,
+.rent-grid > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.numbers b {
+  font-size: 16px;
+  line-height: 1.2;
+  margin-top: 6px;
+  color: var(--navy);
+  justify-content: center;
+}
+.rent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 18px;
+  font-size: 14px;
+}
+.rent-grid > div {
+  justify-content: space-between;
+  padding: 8px 4px;
+  border-bottom: 1px dashed #d5e6ee;
+  color: #527799;
+}
+.rent-grid b {
+  color: var(--navy);
+  font-size: 15px;
+}
+.district {
+  flex-wrap: wrap;
+  margin-top: 15px;
+  gap: 5px;
+}
+.district button {
+  min-height: 37px;
+  font-size: 13px;
+  border-radius: 10px;
+  flex: 1;
+  padding: 5px 7px;
+}
+.swatch {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.property-actions {
+  margin-top: 14px;
+}
+.property-actions button {
+  flex: 1;
+  font-size: 15px;
+  padding: 0 12px;
+}
+.my-money {
+  justify-content: center;
+  font-size: 14px;
+  margin-top: 16px;
+}
+.stock {
+  background: #dcf4f3;
+  color: #09766d;
+  justify-content: space-evenly;
+  border-radius: 13px;
+  padding: 12px 7px;
+  font-size: 13px;
+}
+.portfolio {
+  justify-content: center;
+  margin-top: -5px;
+}
+.portfolio img {
+  width: 60px;
+}
+.portfolio b {
+  font-size: 19px;
+  word-break: break-word;
+}
+.portfolio small {
+  display: block;
+  margin-top: 4px;
+  color: #547493;
+}
+.holdings {
+  margin-top: 8px;
+  max-height: 42vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.holdings button {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  font-size: 14px;
+  border-bottom: 1px solid #d6e6f3;
+  padding: 12px 3px;
+  gap: 7px;
+  border-radius: 3px;
+}
+.holdings small {
+  color: #648299;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+.holdings button:hover {
+  background: #fff6d5;
+}
+.holdings b {
+  margin-left: auto;
+  font-size: 13px;
+}
+.deck-art {
+  width: 128px;
+  margin: -10px auto 13px;
+  filter: drop-shadow(0 6px 4px #15456920);
+}
+.deck-tabs button {
+  flex: 1;
+  padding: 5px;
+  font-size: 14px;
+  gap: 4px;
+}
+.deck-tabs img {
+  width: 32px;
+}
+.card-list {
+  max-height: 56vh;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin-top: 9px;
+}
+.card-list article {
+  border-bottom: 1px dashed #bdd7eb;
+  padding: 15px 4px;
+}
+.card-list small {
+  float: right;
+  color: #748ca0;
+}
+.card-list p {
+  font-size: 14px;
+  font-weight: 500;
+  color: #476688;
+  margin-top: 5px;
+  line-height: 1.62;
+}
+.rides {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.rides button,
+.trade-players button {
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  font-size: 14px;
+  padding: 9px 3px;
+}
+.rides img {
+  width: 90%;
+  filter: drop-shadow(0 3px 1px #123a611c);
+}
+.trade-players button {
+  flex: 1;
+}
+.trade-players img {
+  width: 41px;
+}
+.trade-players b {
+  width: 98%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.negotiation {
+  align-items: stretch;
+  margin-top: 13px;
+}
+.offer-fields {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #e8f4ff;
+  font-size: 14px;
+}
+.offer-fields + section {
+  background: #e2f7ef;
+}
+.offer-fields small {
+  display: block;
+  font-size: 12px;
+  color: #5d7b95;
+  margin-top: 5px;
+}
+.offer-fields label {
+  white-space: nowrap;
+  gap: 5px;
+  margin-top: 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.offer-fields input[type='number'] {
+  border-width: 1px;
+  flex: 1;
+  font-size: 15px;
+  padding: 5px;
+  height: 35px;
+}
+.trade-receipt {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #09766d;
+}
+.trade-receipt:has(label:not([hidden])) {
+  background: #fff2d6;
+  color: #864811;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+.trade-receipt label {
+  cursor: pointer;
+  margin-top: 8px;
+  color: inherit;
+}
+.offer-fields label:has(:checked) {
+  font-weight: 750;
+  color: var(--navy);
+}
+.trade-receipt input,
+.offer-fields input[type='checkbox'] {
+  flex-shrink: 0;
+}
+.offer-summary {
+  border-radius: 14px;
+  background: #e8f4ff;
+  padding: 14px;
+  margin: 12px 0;
+  font-size: 14px;
+  word-break: break-word;
+}
+.offer-summary + div {
+  background: #e2f7ef;
+}
+.offer-summary img:not(.coin) {
+  width: 34px;
+}
+.offer-summary b {
+  margin-bottom: 7px;
+  font-size: 16px;
+}
+.offer-summary span {
+  padding: 2px 3px;
+}
+@media (max-width: 1100px) {
+  #actions {
+    font-size: clamp(11px, 1.29vw, 15px);
+  }
+  #mode {
+    top: calc(var(--button) + 5vh);
+  }
+  .coral .choice {
+    max-width: 62vw;
+    gap: 0.73em;
+  }
+  .coral .choice button:not(.deal) {
+    font-size: 14px;
+    height: 41px;
+    padding: 0 12px;
+  }
+}
+@media (min-aspect-ratio: 106/100) and (max-height: 620px) {
+  #mode {
+    top: 54px;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  #actions {
+    font-size: 2.76vh;
+    gap: 1em;
+  }
+  #actions .paper {
+    width: 4.69em;
+    height: 5em;
+  }
+  .coral .choice {
+    max-width: 66vw;
+  }
+  .coral .choice button:not(.deal),
+  .coral .bid input {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .coral .roll:has(.timer) {
+    font-size: 4vh;
+  }
+  .coral .status .timer {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 106/100) {
+  #mode {
+    top: calc(max(env(safe-area-inset-top), 16px) + var(--button) + clamp(94px, 17vw, 121px));
+    font-size: 12px;
+    padding: 0 12px;
+    height: 30px;
+  }
+  .coral #round {
+    left: auto;
+    right: 0;
+    top: calc(var(--button) + clamp(94px, 17vw, 121px));
+    height: 30px;
+    transform: none;
+    font-size: 12px;
+  }
+  #actions {
+    top: auto;
+    bottom: calc(max(33px, env(safe-area-inset-bottom)) + clamp(60px, 12vw, 71px) + 17px);
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+  }
+  #actions .paper {
+    flex-direction: row;
+    width: 6.15em;
+    height: 3.12em;
+    border-radius: 14px;
+    gap: 0.34em;
+  }
+  #actions img {
+    height: 2.45em;
+    width: 2.41em;
+    margin: 0;
+  }
+  .coral .choice {
+    max-width: 94vw;
+    gap: 0.68em;
+  }
+  .coral .choice .deal {
+    max-width: 83vw;
+    justify-content: center;
+  }
+  .coral .deal > img {
+    width: 2.24em;
+  }
+  .coral .buy-buttons .timer svg {
+    display: none;
+  }
+  .coral .status {
+    max-width: 92vw;
+  }
+  .coral #game:has(.choice, .status) #actions {
+    display: none;
+  }
+  .coral #game:has(.choice) #controls {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--button) + 9px);
+  }
+  .coral #game:has(.choice, .status) #round {
+    display: flex;
+  }
+  .coral .roll:has(.timer) {
+    font-size: clamp(15px, 3.94vw, 18px);
+    padding: 0 0.6em;
+    min-width: 8em;
+  }
+  .coral .roll:has(.timer) svg {
+    display: none;
+  }
+  .coral .roll:has(.timer) img {
+    margin-left: -0.2em;
+  }
+  .coral .roll:has(.timer) .timer {
+    font-size: 11px;
+  }
+  .coral .bid input {
+    width: 4.1em;
+    height: 38px;
+    font-size: 15px;
+  }
+  .coral .choice button:not(.deal) {
+    font-size: 13px;
+    height: 37px;
+    padding: 0 0.8em;
+  }
+  .drawing #actions {
+    display: none;
+  }
+  .coral h1 {
+    font-size: clamp(18px, 4.6vw, 31px);
+  }
+}
+@media (max-width: 480px) {
+  .coral #play {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .coral #play svg {
+    width: 14px;
+  }
+  .coral .timer {
+    font-size: 11px;
+  }
+  .offer-fields {
+    padding: 9px 7px;
+  }
+  .offer-fields label {
+    font-size: 12px;
+    gap: 3px;
+    white-space: normal;
+  }
+  .offer-fields .swatch {
+    display: none;
+  }
+  .numbers b {
+    font-size: 14px;
+  }
+  .coral dialog {
+    padding: 21px 16px;
+  }
+  .coral .note {
+    margin-top: 12px;
+  }
+  .coral dialog h2 {
+    font-size: 21px;
+  }
+  .coral .choice {
+    padding: 8px 10px;
+  }
+  .coral .buy-buttons {
+    gap: 6px;
+  }
+  .coral .choice:has(button[data-do='rescue']) button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .coral .choice .coin {
+    height: 13px;
+    width: 13px;
+  }
+  .coral .deal > div {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .coral .deal span {
+    margin: 0;
+  }
+  .coral .deal b {
+    white-space: normal;
+  }
+  .stock {
+    font-size: 12px;
+  }
+  .stock svg {
+    display: none;
+  }
+  .mode-option {
+    padding: 9px;
+    gap: 8px;
+  }
+  .mode-option img {
+    width: 42px;
+  }
+}
+@media (max-width: 375px) {
+  .coral #play svg {
+    display: none;
+  }
+  .coral .choice button:not(.deal) {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .coral .roll {
+    font-size: 15px;
+  }
+  #actions .paper {
+    width: 5.74em;
+  }
+  .coral .roll:has(.timer) {
+    font-size: 13px;
+  }
+}
+#tile-tip {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 14px;
+  padding: 8px 13px;
+  background: #103f61eb;
+  color: white;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px #04365729;
+}
+@media (min-aspect-ratio: 106/100) and (max-height: 520px) {
+  #mode {
+    top: 14px;
+    left: calc(var(--margin) + 35vh);
+    height: 29px;
+  }
+  #roster {
+    top: 49%;
+  }
+  #round {
+    font-size: 11px;
+    gap: 4px;
+    padding: 0 8px;
+  }
+  #round svg {
+    width: 16px;
+  }
+  #play {
+    font-size: 12px;
+  }
+}
+@media (min-aspect-ratio: 106/100) and (max-width: 720px) {
+  #mode {
+    font-size: 10px;
+    left: calc(var(--margin) + 35vh);
+    gap: 3px;
+    padding: 4px 6px;
+  }
+  #mode svg:first-child {
+    display: none;
+  }
+  #round .last-dice {
+    display: none;
+  }
+  #actions {
+    font-size: 10px;
+  }
+  .coral #play {
+    font-size: 11px;
+    padding: 0 9px;
+  }
+  .coral #play svg {
+    display: none;
+  }
+  .coral .choice {
+    font-size: 11px;
+  }
+  .coral .choice button:not(.deal) {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .coral .choice .timer svg {
+    display: none;
+  }
+  .coral .choice .deal > img {
+    width: 2.25em;
+  }
+  .coral .status {
+    font-size: 12px;
+  }
+}
+@media (max-aspect-ratio: 106/100) and (min-height: 735px) {
+  .coral:not(.drawing) #game:has(.status) #actions {
+    display: flex;
+    bottom: 145px;
+  }
+}
+@media (max-aspect-ratio: 106/100) and (max-height: 650px) {
+  #mode,
+  .coral #round {
+    height: 25px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  #actions {
+    bottom: 94px;
+  }
+  #actions .paper {
+    height: 2.83em;
+  }
+  .coral #game:has(.choice) #controls {
+    bottom: 57px;
+  }
+  #game:has(.status) #controls {
+    bottom: 63px;
+  }
+  .coral .choice button:not(.deal) {
+    height: 33px;
+  }
+  .coral .choice {
+    gap: 5px;
+  }
+}
+@media (max-width: 355px) {
+  #mode {
+    gap: 4px;
+  }
+  #mode svg:first-child {
+    display: none;
+  }
+  .coral .last-dice {
+    padding-left: 6px;
+  }
+  .coral #round {
+    padding: 0 8px;
+  }
+}
+
+.reoffer-details {
+  background: #e8f5ff;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  color: #456785;
+  overflow-wrap: anywhere;
+}
+.reoffer-details div,
+.reoffer-details span,
+.reoffer-last,
+.reoffer-last b,
+.reoffer-options {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.reoffer-details img {
+  width: 30px;
+  height: 30px;
+}
+.reoffer-details strong {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 13px;
+  margin-top: 6px;
+  font-size: 18px;
+  color: var(--navy);
+}
+.reoffer-details p {
+  margin-top: 6px;
+}
+.reoffer-last,
+.reoffer-value {
+  font-size: 15px;
+  color: #456785;
+}
+.reoffer-last {
+  justify-content: space-between;
+  margin: 18px 0 10px;
+}
+.reoffer-last b {
+  color: var(--navy);
+}
+.reoffer-value {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+#reoffer-cash {
+  background: white;
+  text-align: right;
+  padding: 0 12px;
+  font-size: 21px;
+  font-weight: 800;
+}
+#reoffer-cash[aria-invalid=true] {
+  border-color: #de6947;
+}
+.reoffer-options {
+  margin-top: 12px;
+}
+.reoffer-options button {
+  flex: 1;
+  height: 38px;
+  border-radius: 12px;
+  border: 2px solid #dcebf7;
+  background: #edf6fc;
+  color: #15557f;
+  font-size: 15px;
+}
+.reoffer-options [aria-pressed=true] {
+  background: #fff6d9;
+  border-color: #ffc538;
+  color: #854700;
+}
+#reoffer-hint {
+  margin: 10px 0 18px;
+  font-size: 13px;
+  color: #53738e;
+}
+.reoffer-value:has([aria-invalid=true]) ~ #reoffer-hint {
+  color: #b23e29;
+}
+.reoffer-actions button {
+  padding: 0 6px;
+}
+.reoffer-actions .primary {
+  flex: 1.35;
+}
+@media (max-width: 360px) {
+  .reoffer-actions button {
+    font-size: 14px;
+  }
+  .reoffer-actions .timer svg {
+    display: none;
+  }
+}

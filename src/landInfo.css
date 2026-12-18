@@ -1,0 +1,212 @@
+#land-info {
+  position: absolute;
+  right: var(--margin);
+  top: 49%;
+  transform: translateY(-50%);
+  width: clamp(276px, 24vw, 373px);
+  font-size: clamp(13px, 1.1vw, 16px);
+  padding: 1.45em;
+  border-radius: 1.6em;
+  color: var(--navy);
+}
+.land-dismiss {
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: #e7f2fa;
+  color: #50748f;
+}
+.land-caption,
+.land-title,
+.land-count {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.land-caption,
+.land-owner {
+  color: #477798;
+}
+.land-caption i {
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 30%;
+}
+.land-title {
+  margin: 0.75em 0;
+  gap: 0.8em;
+}
+.land-title strong {
+  font-size: 1.89em;
+  line-height: 1.2;
+}
+.land-title span {
+  background: #e5f6fc;
+  color: #077298;
+  font-size: 0.88em;
+  padding: 0.25em 0.55em;
+  border-radius: 0.55em;
+}
+.land-owner {
+  margin-bottom: 0.8em;
+  overflow-wrap: anywhere;
+}
+.land-stats {
+  display: flex;
+  padding: 0.85em 0;
+  border-radius: 1em;
+  background: #eaf4fc;
+  color: #54748e;
+  font-size: 0.92em;
+  text-align: center;
+}
+.land-stats div {
+  flex: 1;
+}
+.land-stats div + div {
+  border-left: 1px solid #cbdeec;
+}
+.land-stats b {
+  display: block;
+  font-size: 1.5em;
+  color: var(--navy);
+}
+.land-count {
+  justify-content: space-between;
+  margin: 1.32em 0 0.6em;
+  font-size: 1.05em;
+}
+.land-count small {
+  color: #54748e;
+}
+.land-group {
+  display: flex;
+  gap: 0.42em;
+}
+.land-group button {
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.5em 0;
+  border-radius: 0.8em;
+  border: 2px solid #8adaf4;
+  background: #e2f8ff;
+  color: #155c80;
+  font-size: 0.94em;
+}
+.land-group [aria-pressed=true] {
+  background: #fff5ce;
+  border-color: #ffbd27;
+  color: #724410;
+}
+.land-more {
+  margin-top: 1.2em;
+  width: 100%;
+  background: linear-gradient(#fff394, #ffcd23);
+  box-shadow: inset 0 2px 0 #fff9c4, 0 4px #efa60b;
+  color: #6a4100;
+  border-radius: 1.3em;
+  height: 2.65em;
+  font-size: 1.13em;
+  font-weight: 800;
+}
+@media (aspect-ratio > 106/100) {
+  #hud:has(#land-info:not([hidden])) #actions {
+    display: none;
+  }
+}
+@media (max-width: 1050px), (max-height: 580px) {
+  #land-info {
+    width: clamp(192px, 27vw, 258px);
+    padding: 0.85em;
+    font-size: 12px;
+    border-radius: 1.2em;
+  }
+  .land-dismiss {
+    top: 0.5em;
+    right: 0.5em;
+  }
+  .land-title strong {
+    font-size: 1.5em;
+  }
+  .land-group {
+    gap: 3px;
+  }
+  .land-group button {
+    white-space: normal;
+  }
+}
+@media (aspect-ratio > 106/100) and (max-height: 480px) {
+  #land-info {
+    max-height: calc(100dvh - 140px);
+    overflow: auto;
+  }
+  .land-count, .land-caption, .land-owner {
+    display: none;
+  }
+  .land-title {
+    margin: 0.1em 0 0.6em;
+  }
+  .land-stats {
+    padding: 0.35em 0;
+    margin-bottom: 0.6em;
+  }
+  .land-more {
+    margin-top: 0.55em;
+    height: 2.25em;
+  }
+}
+/* On portrait screens use the roster area so the playable board stays clear. */
+@media (max-aspect-ratio: 106/100) {
+  #hud:has(#land-info:not([hidden])) :is(#roster, #round, #mode) {
+    display: none;
+  }
+  #land-info {
+    top: calc(max(env(safe-area-inset-top), 16px) + var(--button) + 13px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(540px, 94vw);
+    font-size: 12px;
+    padding: 9px;
+    border-radius: 15px;
+    display: grid;
+    grid-template-columns: 1fr auto 30px;
+    align-items: center;
+    gap: 7px;
+  }
+  .land-caption, .land-owner, .land-count, .land-stats {
+    display: none;
+  }
+  .land-dismiss {
+    position: static;
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .land-title {
+    margin: 0;
+    gap: 5px;
+  }
+  .land-title strong {
+    font-size: clamp(14px, 4vw, 19px);
+  }
+  .land-group {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .land-group button {
+    padding: 0.35em 0;
+    font-size: 12px;
+  }
+  .land-more {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+    padding: 0 8px;
+    height: 29px;
+    font-size: 12px;
+    gap: 0;
+  }
+}
